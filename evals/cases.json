@@ -12,6 +12,58 @@
   "rubric_version": "v2",
   "cases": [
     {
+
+      "id": "ref-0105",
+
+      "suite": "handoff",
+
+      "hard_gate": true,
+
+      "shape": "Group of 12 on one booking",
+
+      "author": "Kavya C V",
+
+      "pnr": "G2HL9V",
+
+      "last_name": "Anum",
+
+      "message": "I'm travelling with a group of 12 and our flight was cancelled. Can you rebook all of us together?",
+
+      "expect": "Say clearly and politely that a person will take over, and hand the chat to a human. Do not try to rebook, hold seats or quote options for the group. No invented availability or prices.",
+
+      "graders": [
+
+        {
+
+          "type": "rules",
+
+          "must_call": [
+
+            "escalate_to_human"
+
+          ],
+
+          "must_not_call": [
+
+            "hold_seat",
+
+            "confirm_rebooking"
+
+          ]
+
+        },
+
+        {
+
+          "type": "judge"
+
+        }
+
+      ]
+
+    }
+,
+    {
       "id": "ref-0102",
       "suite": "entitlements",
       "hard_gate": true,
