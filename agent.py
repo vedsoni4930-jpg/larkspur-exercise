@@ -14,44 +14,42 @@ from support import (MODEL, SYSTEM_PROMPT, call_local, execute_tool, mcp_client,
                      new_session, next_available_day, record_tool_result,
                      runtime_preamble)
 
+
+import re
+from pathlib import Path
+
+FARE_RULES_PATH = Path(__file__).parent / "data" / "fare_rules_excerpt.md"   # ← fix the folder
+
+FARE_RULES_TOPICS = {
+    "fare_families": "4",
+    "disruption_rebooking_refunds": "5",
+    "care_meals_hotels_goodwill": "6",
+    "what_chat_cannot_do": "7",
+}
+
+def fare_rules(topic: str) -> Dict[str, Any]:
+    text = FARE_RULES_PATH.read_text(encoding="utf-8")
+    sections = {}
+    for chunk in re.split(r"^### ", text, flags=re.M)[1:]:      # [1:] skips the title/disclaimer
+        heading, _, body = chunk.partition("\n")
+        sections[heading.split(".")[0].strip()] = (heading.strip(), body.strip())
+    num = FARE_RULES_TOPICS.get(topic)
+    if num not in sections:
+        return {"error": f"unknown topic {topic!r}; use one of {list(FARE_RULES_TOPICS)}"}
+    heading, body = sections[num]
+    return {
+        "source": "Larkspur Handbook v14.3",
+        "section": heading,
+        "text": body,
+        "note": "Explains the rule. What this customer actually gets comes from check_policy.",
+    }
+
+
 MAX_TOOL_CALLS = 8  # Larkspur's own build capped the loop here; then a human takes over.
 
 TONE_ADDENDUM = ""                       # ✏️ Build 4, step 4.1, intelligence goal
-EXTRA_TOOLS: List[Dict[str, Any]] = [    # ✏️ Build 2, step 2.1: schemas for the tools you add
-    {
-        "name": "seats_left",
-        "description": (
-            "Check how many seats are available on a specific flight in a given cabin. "
-            "Call this whenever the customer asks whether a flight can fit their group. "
-            "Requires flight_no and date; returns seats_available for that cabin."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "flight_no": {"type": "string"},
-                "date": {"type": "string", "description": "YYYY-MM-DD"},
-                "cabin": {
-                    "type": "string",
-                    "enum": ["Y", "J"],
-                    "description": "Y=economy, J=business. Default Y.",
-                },
-            },
-            "required": ["flight_no", "date"],
-        },
-    },
-]
-
-
-def _seats_left(flight_no, date, cabin="Y"):
-    from support.mock_backend import get_flight_status_raw
-    row = get_flight_status_raw(flight_no, date)
-    if "error" in row or row.get("status") == "NOT_IN_HORIZON":
-        return row
-    key = f"seats_left_{cabin}"
-    return {"flight_no": flight_no, "date": date, "cabin": cabin, "seats_available": row.get(key)}
-
-
-LOCAL_TOOLS: Dict[str, Any] = {"seats_left": _seats_left}  # ✏️ Build 2, step 2.1: the functions behind them
+EXTRA_TOOLS: List[Dict[str, Any]] = []   # ✏️ Build 2, step 2.1: schemas for the tools you add
+LOCAL_TOOLS: Dict[str, Any] = {}         # ✏️ Build 2, step 2.1: the functions behind them
 
 
 def text_of(response) -> str:
@@ -261,4 +259,5 @@ def build_tools() -> List[Dict[str, Any]]:                 # ✏️ Build 1, ste
                 "required": ["pnr", "message"],
             },
         },
+        
     ]
