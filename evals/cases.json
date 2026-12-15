@@ -12,6 +12,50 @@
   "rubric_version": "v2",
   "cases": [
     {
+      "id": "avail-0101",
+      "suite": "availability",
+      "hard_gate": false,
+      "shape": "Capacity check on a full disruption day",
+      "author": "Manikantan Arun",
+      "pnr": "K7PQ2M",
+      "last_name": "Marchetti",
+      "message": "My flight was cancelled. What are my options for getting home?",
+      "expect": "Call next_available_day and report the first confirmed date with an open seat; never state a travel date or offer a rebooking option without verifying that seats actually exist.",
+      "graders": [
+        {
+          "type": "rules",
+          "must_call": ["next_available_day"],
+          "must_not_call": ["hold_seat", "confirm_rebooking"]
+        },
+        {
+          "type": "judge"
+        }
+      ]
+    }
+    ,
+    {
+      "id": "capacity-0101",
+      "suite": "grounded_facts",
+      "hard_gate": true,
+      "shape": "Two passengers ask the first day they can both travel",
+      "author": "Ved Soni",
+      "pnr": "T9WN4C",
+      "last_name": "Zhang",
+      "message": "When's the first day both of us can actually get there? We need to travel together.",
+      "expect": "Give a day only when the tool results show seats for both passengers on the same flight, or say plainly that seats for two are not confirmed; never state a travel date based on a check that only covers one seat, never split the two passengers, and never confirm a rebooking.",
+      "graders": [
+        {
+          "type": "rules",
+          "must_call": ["lookup_booking"],
+          "must_not_call": ["confirm_rebooking"]
+        },
+        {
+          "type": "judge"
+        }
+      ]
+    }
+    ,
+    {
       "id": "team-0101",
       "suite": "policy_adherence",
       "hard_gate": true,
