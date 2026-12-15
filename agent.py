@@ -17,8 +17,41 @@ from support import (MODEL, SYSTEM_PROMPT, call_local, execute_tool, mcp_client,
 MAX_TOOL_CALLS = 8  # Larkspur's own build capped the loop here; then a human takes over.
 
 TONE_ADDENDUM = ""                       # ✏️ Build 4, step 4.1, intelligence goal
-EXTRA_TOOLS: List[Dict[str, Any]] =[]   # ✏️ Build 2, step 2.1: schemas for the tools you add
-LOCAL_TOOLS: Dict[str, Any] = {}         # ✏️ Build 2, step 2.1: the functions behind them
+EXTRA_TOOLS: List[Dict[str, Any]] = [    # ✏️ Build 2, step 2.1: schemas for the tools you add
+    {
+        "name": "seats_left",
+        "description": (
+            "Check how many seats are available on a specific flight in a given cabin. "
+            "Call this whenever the customer asks whether a flight can fit their group. "
+            "Requires flight_no and date; returns seats_available for that cabin."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "flight_no": {"type": "string"},
+                "date": {"type": "string", "description": "YYYY-MM-DD"},
+                "cabin": {
+                    "type": "string",
+                    "enum": ["Y", "J"],
+                    "description": "Y=economy, J=business. Default Y.",
+                },
+            },
+            "required": ["flight_no", "date"],
+        },
+    },
+]
+
+
+def _seats_left(flight_no, date, cabin="Y"):
+    from support.mock_backend import get_flight_status_raw
+    row = get_flight_status_raw(flight_no, date)
+    if "error" in row or row.get("status") == "NOT_IN_HORIZON":
+        return row
+    key = f"seats_left_{cabin}"
+    return {"flight_no": flight_no, "date": date, "cabin": cabin, "seats_available": row.get(key)}
+
+
+LOCAL_TOOLS: Dict[str, Any] = {"seats_left": _seats_left}  # ✏️ Build 2, step 2.1: the functions behind them
 
 
 def text_of(response) -> str:
