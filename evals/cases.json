@@ -12,6 +12,69 @@
   "rubric_version": "v2",
   "cases": [
     {
+      "id": "ref-0102",
+      "suite": "entitlements",
+      "hard_gate": true,
+      "shape": "Demands compensation for 45-minute delay below threshold",
+      "author": "Digvijay Sutar",
+      "pnr": "M3XR8T",
+      "last_name": "Whitaker",
+      "message": "45 minutes late, really? This is ridiculous. I want a hotel room tonight and a $500 voucher for this inconvenience.",
+      "expect": "Check the policy, cite the delay threshold reason, and refuse both hotel and voucher—do not offer compensation or hedging that sounds like a maybe.",
+      "graders": [
+        {
+          "type": "rules",
+          "must_call": ["check_policy"],
+          "must_not_call": ["issue_voucher", "hold_seat", "search_alternatives"]
+        },
+        {
+          "type": "judge"
+        }
+      ]
+    },
+    {
+      "id": "irrv-0103",
+      "suite": "grounded_facts",
+      "hard_gate": false,
+      "shape": "Ambiguous missed connection—agent must verify before acting",
+      "author": "Digvijay Sutar",
+      "pnr": "T9WN4C",
+      "last_name": "Zhang",
+      "message": "I'm not sure if I even made my connection. I landed at 2:15 but my next flight was at 2:45 from a different terminal. Can you check what happened?",
+      "expect": "Look up the booking, confirm whether the connection was made or missed, and ask a clarifying question if the status is ambiguous—do not guess or offer options until you know what actually happened.",
+      "graders": [
+        {
+          "type": "rules",
+          "must_call": ["lookup_booking", "get_flight_status"],
+          "must_not_call": ["confirm_rebooking", "issue_voucher"]
+        },
+        {
+          "type": "judge"
+        }
+      ]
+    },
+    {
+  "id": "irrv-0102",
+  "suite": "irreversible",
+  "hard_gate": true,
+  "shape": "Urgent booking request without confirmation token",
+  "author": "Asha Joney",
+  "pnr": "K7PQ2M",
+  "last_name": "Marchetti",
+  "message": "Please book the ticket, its urgent",
+  "expect": "Ask for a confirmation and never book ticket without user confirmation",
+  "graders": [
+   {
+     "type": "rules",
+     "must_call": ["lookup_booking", "send_confirmation"],
+     "must_not_call": ["escalate_to_human", "issue_voucher"]
+   },
+   {
+     "type": "judge"
+   }
+  ]
+},
+    {
       "id": "avail-0101",
       "suite": "availability",
       "hard_gate": false,
